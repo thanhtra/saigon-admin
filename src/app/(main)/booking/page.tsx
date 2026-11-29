@@ -210,14 +210,15 @@ export default function BookingsPage() {
                                 <TableCell><strong>Khách hàng</strong></TableCell>
                                 <TableCell><strong>SĐT khách</strong></TableCell>
                                 <TableCell><strong>CTV khách</strong></TableCell>
-                                <TableCell align="center" sx={{ minWidth: "120px" }}><strong>HH CTV khách</strong></TableCell>
                                 <TableCell><strong>CTV nguồn</strong></TableCell>
-                                <TableCell align="center" sx={{ minWidth: "120px" }}><strong>HH CTV nguồn</strong></TableCell>
-                                <TableCell align="center" sx={{ minWidth: "120px" }}><strong>Đã chi HH</strong></TableCell>
                                 <TableCell sx={{ minWidth: "120px" }}><strong>Thời gian xem</strong></TableCell>
+                                <TableCell sx={{ minWidth: "120px" }}><strong>Ghi chú</strong></TableCell>
                                 <TableCell align="center"><strong>Trạng thái</strong></TableCell>
                                 <TableCell sx={{ minWidth: "120px" }}><strong>Giá phòng</strong></TableCell>
                                 <TableCell sx={{ minWidth: "200px" }}><strong>Phòng</strong></TableCell>
+                                <TableCell align="center" sx={{ minWidth: "120px" }}><strong>HH CTV khách</strong></TableCell>
+                                <TableCell align="center" sx={{ minWidth: "120px" }}><strong>HH CTV nguồn</strong></TableCell>
+                                <TableCell align="center" sx={{ minWidth: "120px" }}><strong>Đã chi HH</strong></TableCell>
                                 <TableCell align="center" sx={{ minWidth: "100px" }}><strong>Hành động</strong></TableCell>
                             </TableRow>
                         </TableHead>
@@ -260,6 +261,52 @@ export default function BookingsPage() {
                                                 </span>
                                             </Tooltip>
                                         </TableCell>
+
+                                        <TableCell>
+                                            {booking.room?.ctv_collaborator?.user
+                                                ? `${booking.room.ctv_collaborator.user.name} - ${booking.room.ctv_collaborator.user.phone}`
+                                                : '—'}
+                                        </TableCell>
+
+                                        <TableCell>
+                                            {formatDateTimeVN(booking.viewing_at)}
+                                        </TableCell>
+                                        <TableCell>
+                                            {booking?.customer_note || ""}
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <BookingStatusTag
+                                                status={booking.status as BookingStatus}
+                                                clickable
+                                                onClick={() => {
+                                                    setSelectedBooking(booking);
+                                                    setOpenStatusDialog(true);
+                                                }}
+                                            />
+                                        </TableCell>
+
+                                        <TableCell>{formatVnd(Number(booking.room.price))}</TableCell>
+                                        <TableCell>
+                                            <Typography
+                                                sx={{
+                                                    fontWeight: 500,
+                                                    cursor: 'pointer',
+                                                    color: 'primary.main',
+                                                    '&:hover': { textDecoration: 'underline' },
+                                                }}
+                                                onClick={() => {
+                                                    setSelectedRoom(booking.room);
+                                                    setCustomerPhone(booking.customer_phone || '');
+                                                    setOpenRoomDialog(true);
+                                                }}
+                                            >
+                                                {booking.room?.title}
+                                            </Typography>
+
+                                            <Typography variant="caption" color="text.secondary">
+                                                {booking.room?.room_code}
+                                            </Typography>
+                                        </TableCell>
                                         <TableCell align="center">
                                             {(() => {
                                                 const commission = getCustomerCommission(booking);
@@ -274,12 +321,6 @@ export default function BookingsPage() {
                                                     </Typography>
                                                 );
                                             })()}
-                                        </TableCell>
-
-                                        <TableCell>
-                                            {booking.room?.ctv_collaborator?.user
-                                                ? `${booking.room.ctv_collaborator.user.name} - ${booking.room.ctv_collaborator.user.phone}`
-                                                : '—'}
                                         </TableCell>
 
                                         <TableCell align="center">
@@ -320,42 +361,6 @@ export default function BookingsPage() {
                                             })()}
                                         </TableCell>
 
-                                        <TableCell>
-                                            {formatDateTimeVN(booking.viewing_at)}
-                                        </TableCell>
-                                        <TableCell align="center">
-                                            <BookingStatusTag
-                                                status={booking.status as BookingStatus}
-                                                clickable
-                                                onClick={() => {
-                                                    setSelectedBooking(booking);
-                                                    setOpenStatusDialog(true);
-                                                }}
-                                            />
-                                        </TableCell>
-
-                                        <TableCell>{formatVnd(Number(booking.room.price))}</TableCell>
-                                        <TableCell>
-                                            <Typography
-                                                sx={{
-                                                    fontWeight: 500,
-                                                    cursor: 'pointer',
-                                                    color: 'primary.main',
-                                                    '&:hover': { textDecoration: 'underline' },
-                                                }}
-                                                onClick={() => {
-                                                    setSelectedRoom(booking.room);
-                                                    setCustomerPhone(booking.customer_phone || '');
-                                                    setOpenRoomDialog(true);
-                                                }}
-                                            >
-                                                {booking.room?.title}
-                                            </Typography>
-
-                                            <Typography variant="caption" color="text.secondary">
-                                                {booking.room?.room_code}
-                                            </Typography>
-                                        </TableCell>
                                         <TableCell align="center" width={120}>
                                             <IconButton
                                                 size="small"

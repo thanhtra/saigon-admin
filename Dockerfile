@@ -1,10 +1,11 @@
 # ========================
 # BUILD STAGE
 # ========================
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS builder
 
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_TELEMETRY_DISABLED=1
 
 WORKDIR /app
 
@@ -18,26 +19,23 @@ RUN npm run build
 # ========================
 # PRODUCTION STAGE
 # ========================
-FROM node:18-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
 ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3002
+ENV HOSTNAME=0.0.0.0
 
-# install minimal runtime deps (optional but safe)
 RUN apk add --no-cache curl
 
-# create non-root user
-RUN addgroup -S app && adduser -S app -G app
+# user cố định uid/gid để cấp quyền tmpfs
+RUN addgroup -S -g 1001 app && adduser -S -u 1001 -G app app
 
-# copy standalone output
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
-
-# permissions
-RUN chown -R app:app /app
+COPY --from=builder --chown=app:app /app/.next/standalone ./
+COPY --from=builder --chown=app:app /app/.next/static ./.next/static
+COPY --from=builder --chown=app:app /app/public ./public
 
 USER app
 
@@ -45,6 +43,12 @@ EXPOSE 3002
 
 CMD ["node", "server.js"]
 
+
+
+
+# # ========================
+# # BUILD STAGE
+# # ========================
 # FROM node:18-alpine AS builder
 
 # ARG NEXT_PUBLIC_API_URL
@@ -52,34 +56,39 @@ CMD ["node", "server.js"]
 
 # WORKDIR /app
 
-# RUN npm install -g npm@8.19.4 \
-#     && npm config set registry https://registry.npmjs.org/ \
-#     && npm config set fetch-retries 5 \
-#     && npm config set fetch-retry-mintimeout 20000 \
-#     && npm config set fetch-retry-maxtimeout 120000 \
-#     && npm config set timeout 600000
-
 # COPY package.json package-lock.json ./
-# RUN npm ci --legacy-peer-deps
+# RUN npm ci
 
 # COPY . .
 # RUN npm run build
 
+
+# # ========================
+# # PRODUCTION STAGE
+# # ========================
 # FROM node:18-alpine
 
 # WORKDIR /app
-# ENV NODE_ENV=production
 
+# ENV NODE_ENV=production
+# ENV PORT=3002
+
+# # install minimal runtime deps (optional but safe)
 # RUN apk add --no-cache curl
 
+# # create non-root user
 # RUN addgroup -S app && adduser -S app -G app
 
-# COPY --from=builder /app/.next ./.next
+# # copy standalone output
+# COPY --from=builder /app/.next/standalone ./
+# COPY --from=builder /app/.next/static ./.next/static
 # COPY --from=builder /app/public ./public
-# COPY --from=builder /app/package.json ./package.json
-# COPY --from=builder /app/node_modules ./node_modules
+
+# # permissions
+# RUN chown -R app:app /app
 
 # USER app
 
-# EXPOSE 3005
-# CMD ["npm", "run", "start"]
+# EXPOSE 3002
+
+# CMD ["node", "server.js"]

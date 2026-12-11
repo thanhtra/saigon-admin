@@ -1,3 +1,4 @@
+import { BookingStatus } from '@/common/enum';
 import { get } from '@/utils/request';
 import { useCallback, useState } from 'react';
 
@@ -6,6 +7,7 @@ export type Params = {
     size?: number;
     key_search?: string;
     is_pagin?: boolean;
+    status?: BookingStatus
 };
 
 const useGetBookings = () => {

@@ -7,3 +7,4 @@ export * from './user';
 export * from './commission';
 export * from './tenant';
 export * from './land';
+export * from './booking';

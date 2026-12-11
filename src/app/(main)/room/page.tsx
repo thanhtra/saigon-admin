@@ -304,7 +304,7 @@ export default function RoomPage() {
                         <TableBody>
                             {loading ? (
                                 <TableRow>
-                                    <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
+                                    <TableCell colSpan={13} align="center" sx={{ py: 5 }}>
                                         <CircularProgress size={24} />
                                     </TableCell>
                                 </TableRow>
@@ -321,7 +321,7 @@ export default function RoomPage() {
                                                 }}
                                             />
                                         </TableCell>
-                                         <TableCell align="center" sx={{ minWidth: "150px" }}>
+                                        <TableCell align="center" sx={{ minWidth: "150px" }}>
                                             <Tooltip title="Thêm lịch xem" placement="top">
                                                 <IconButton
                                                     size="small"
@@ -392,12 +392,12 @@ export default function RoomPage() {
                                                 )}
                                             </Tooltip>
                                         </TableCell>
-                                       
+
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={6} align="center">
+                                    <TableCell colSpan={13} align="center">
                                         Không có dữ liệu
                                     </TableCell>
                                 </TableRow>

@@ -142,7 +142,7 @@ export default function BookingEditDialog({
                     control={control}
                     label="Ghi chú khách"
                     multiline
-                    rows={2}
+                    rows={4}
                     sx={formGridStyles.fullWidth}
                 />
 
@@ -151,7 +151,7 @@ export default function BookingEditDialog({
                     control={control}
                     label="Ghi chú admin"
                     multiline
-                    rows={2}
+                    rows={3}
                     sx={formGridStyles.fullWidth}
                 />
 

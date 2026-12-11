@@ -36,6 +36,10 @@ export const BookingStatusTagStyles: Record<
         color: '#595959',      // gray-7
         background: '#FAFAFA', // gray-1
     },
+    [BookingStatus.Request]: {
+        color: '#C41D7F',      // magenta-7
+        background: '#FFF0F6', // magenta-1
+    },
 };
 
 

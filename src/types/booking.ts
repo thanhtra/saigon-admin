@@ -4,6 +4,7 @@ import { BaseEntity } from './base.type';
 
 
 export type Booking = BaseEntity & {
+    booking_code?: string | null;
     rental_id: string;
     room_id: string;
     room: Room;
@@ -45,4 +46,9 @@ export type CreateBookingForm = {
     admin_note?: string;
     viewing_at: string; // local datetime-local
     status: BookingStatus;
+};
+
+export type BookingFilterForm = {
+    key_search?: string;
+    status?: BookingStatus | '';
 };

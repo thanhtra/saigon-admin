@@ -2,7 +2,7 @@
 
 import ConfirmDialog from '@/components/ConfirmDialog';
 import PaginationWrapper from '@/components/common/PaginationWrapper';
-import { CardItem, HeaderRow, TitleMain } from '@/styles/common';
+import { CardItem, TitleMain, HeaderRowFilter } from '@/styles/common';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import {
@@ -15,9 +15,9 @@ import {
     TableCell,
     TableHead,
     TableRow,
-    TextField,
     Tooltip,
-    Typography
+    Typography,
+    Button
 } from '@mui/material';
 
 import { ErrorMessage } from '@/common/const';
@@ -30,11 +30,14 @@ import RoomInfoDialog from '@/components/common/RoomInfoDialog.tsx';
 import useDeleteBooking from '@/hooks/Booking/useDeleteBooking';
 import useGetBookings from '@/hooks/Booking/useGetBookings';
 import useUpdateBooking from '@/hooks/Booking/useUpdateBooking';
-import { Room } from '@/types';
+import { Room, BookingFilterForm } from '@/types';
 import { Booking } from '@/types/booking';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import BookingEditDialog from './components/BookingEditDialog';
+import { BookingStatusOptions } from '@/common/option';
+import { useForm } from 'react-hook-form';
+import FormTextField from '@/components/FormTextField';
 
 
 const calculateCommission = (price: number): number => {
@@ -92,7 +95,7 @@ export default function BookingsPage() {
     const { updateBooking } = useUpdateBooking();
 
     const [bookings, setBookings] = useState<Booking[]>([]);
-    const [search, setSearch] = useState('');
+    const [filters, setFilters] = useState<BookingFilterForm>({});
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(false);
@@ -112,11 +115,19 @@ export default function BookingsPage() {
     const [bookingToDelete, setBookingToDelete] =
         useState<Booking | null>(null);
 
+    const { control, handleSubmit, reset } = useForm<BookingFilterForm>({
+        defaultValues: {
+            key_search: '',
+            status: '',
+        },
+    });
+
     const fetchBookings = useCallback(async () => {
         setLoading(true);
         try {
             const res = await getBookings({
-                key_search: search,
+                key_search: filters.key_search || undefined,
+                status: filters.status || undefined,
                 page,
                 size: 10,
             });
@@ -134,7 +145,7 @@ export default function BookingsPage() {
         } finally {
             setLoading(false);
         }
-    }, [getBookings, search, page]);
+    }, [getBookings, filters, page]);
 
     useEffect(() => {
         fetchBookings();
@@ -184,57 +195,171 @@ export default function BookingsPage() {
         }
     };
 
+    const onSearch = (data: BookingFilterForm) => {
+        setPage(1);
+        setFilters({
+            key_search: data.key_search || undefined,
+            status: data.status || undefined,
+        });
+    };
+
+    const onReset = () => {
+        reset({ key_search: '', status: '' });
+        setPage(1);
+        setFilters({});
+    };
+
     return (
         <>
             <TitleMain>Quản lý lịch xem phòng</TitleMain>
 
             <CardItem>
-                <HeaderRow>
-                    <TextField
-                        fullWidth
-                        size="small"
-                        label="Tìm kiếm"
-                        value={search}
-                        onChange={(e) => {
-                            setPage(1);
-                            setSearch(e.target.value);
-                        }}
-                        sx={{ maxWidth: 300 }}
-                    />
-                </HeaderRow>
+                <HeaderRowFilter>
+                    <form onSubmit={handleSubmit(onSearch)} className="filter-form">
+                        <div className="filter-bar">
+                            <div className="filter-inputs">
+                                <FormTextField
+                                    name="key_search"
+                                    control={control}
+                                    size="small"
+                                    label="Tìm kiếm"
+                                />
+
+                                <FormTextField
+                                    name="status"
+                                    control={control}
+                                    size="small"
+                                    label="Trạng thái"
+                                    options={BookingStatusOptions}
+                                />
+                            </div>
+
+                            <div className="filter-actions">
+                                <Button type="submit" variant="contained" size="small">
+                                    Tìm kiếm
+                                </Button>
+                                <Button variant="outlined" size="small" onClick={onReset}>
+                                    Đặt lại
+                                </Button>
+                            </div>
+                        </div>
+                    </form>
+                </HeaderRowFilter>
 
                 <Paper sx={{ overflowX: 'auto' }}>
                     <Table size="small">
                         <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
                             <TableRow>
+                                <TableCell align="center" sx={{ minWidth: "120px" }}><strong>Hành động</strong></TableCell>
+                                <TableCell align="center"><strong>Trạng thái</strong></TableCell>
+                                <TableCell><strong>Mã</strong></TableCell>
+                                <TableCell sx={{ minWidth: "120px" }}><strong>Thời gian xem</strong></TableCell>
+                                <TableCell sx={{ minWidth: "300px" }}><strong>Ghi chú khách</strong></TableCell>
+                                <TableCell sx={{ minWidth: "300px" }}><strong>Ghi chú admin</strong></TableCell>
                                 <TableCell><strong>Khách hàng</strong></TableCell>
-                                <TableCell><strong>SĐT khách</strong></TableCell>
                                 <TableCell><strong>CTV khách</strong></TableCell>
                                 <TableCell><strong>CTV nguồn</strong></TableCell>
-                                <TableCell sx={{ minWidth: "120px" }}><strong>Thời gian xem</strong></TableCell>
-                                <TableCell sx={{ minWidth: "120px" }}><strong>Ghi chú</strong></TableCell>
-                                <TableCell align="center"><strong>Trạng thái</strong></TableCell>
                                 <TableCell sx={{ minWidth: "120px" }}><strong>Giá phòng</strong></TableCell>
                                 <TableCell sx={{ minWidth: "200px" }}><strong>Phòng</strong></TableCell>
                                 <TableCell align="center" sx={{ minWidth: "120px" }}><strong>HH CTV khách</strong></TableCell>
                                 <TableCell align="center" sx={{ minWidth: "120px" }}><strong>HH CTV nguồn</strong></TableCell>
                                 <TableCell align="center" sx={{ minWidth: "120px" }}><strong>Đã chi HH</strong></TableCell>
-                                <TableCell align="center" sx={{ minWidth: "100px" }}><strong>Hành động</strong></TableCell>
                             </TableRow>
                         </TableHead>
 
                         <TableBody>
                             {loading ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                                    <TableCell colSpan={14} align="center" sx={{ py: 5 }}>
                                         <CircularProgress size={24} />
                                     </TableCell>
                                 </TableRow>
                             ) : bookings.length ? (
                                 bookings.map((booking) => (
                                     <TableRow key={booking.id} hover>
-                                        <TableCell>{booking.customer_name}</TableCell>
+                                        <TableCell align="center" width={120}>
+                                            <IconButton
+                                                size="small"
+                                                onClick={() => {
+                                                    setBookingToEdit(booking);
+                                                    setOpenEdit(true);
+                                                }}
+                                            >
+                                                <EditIcon fontSize="small" />
+                                            </IconButton>
+                                            <IconButton
+                                                size="small"
+                                                color="error"
+                                                disabled={deleting}
+                                                onClick={() => {
+                                                    setBookingToDelete(booking);
+                                                    setOpenConfirm(true);
+                                                }}
+                                            >
+                                                <DeleteIcon fontSize="small" />
+                                            </IconButton>
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <BookingStatusTag
+                                                status={booking.status as BookingStatus}
+                                                clickable
+                                                onClick={() => {
+                                                    setSelectedBooking(booking);
+                                                    setOpenStatusDialog(true);
+                                                }}
+                                            />
+                                        </TableCell>
+
                                         <TableCell>
+                                            <Tooltip title="Sao chép mã đặt lịch" placement="top">
+                                                <span
+                                                    onClick={() => {
+                                                        if (!booking?.booking_code) return;
+                                                        navigator.clipboard.writeText(booking.booking_code);
+                                                        toast.success('Đã sao chép');
+                                                    }}
+                                                    style={{ cursor: 'pointer', marginRight: 4 }}
+                                                >
+                                                    {booking?.booking_code || ''}
+                                                </span>
+                                            </Tooltip>
+                                        </TableCell>
+
+                                        <TableCell
+                                            onClick={() => {
+                                                if (!booking?.viewing_at) return;
+                                                navigator.clipboard.writeText(formatDateTimeVN(booking.viewing_at));
+                                                toast.success('Đã sao chép');
+                                            }}
+                                            style={{ cursor: 'pointer', marginRight: 4 }}
+                                        >
+                                            {formatDateTimeVN(booking.viewing_at)}
+                                        </TableCell>
+
+                                        <TableCell
+                                            onClick={() => {
+                                                if (!booking?.customer_note) return;
+                                                navigator.clipboard.writeText(booking.customer_note);
+                                                toast.success('Đã sao chép');
+                                            }}
+                                            style={{ cursor: 'pointer', marginRight: 4 }}>
+                                            {booking?.customer_note || ""}
+                                        </TableCell>
+
+                                        <TableCell
+                                            onClick={() => {
+                                                if (!booking?.admin_note) return;
+                                                navigator.clipboard.writeText(booking.admin_note);
+                                                toast.success('Đã sao chép');
+                                            }}
+                                            style={{ cursor: 'pointer', marginRight: 4 }}>
+                                            {booking?.admin_note || ""}
+                                        </TableCell>
+
+                                        <TableCell>
+                                            <div>
+                                                {booking.customer_name}
+                                            </div>
                                             <Tooltip title="Sao chép số điện thoại" placement="top">
                                                 <span
                                                     onClick={() => {
@@ -265,24 +390,7 @@ export default function BookingsPage() {
                                         <TableCell>
                                             {booking.room?.ctv_collaborator?.user
                                                 ? `${booking.room.ctv_collaborator.user.name} - ${booking.room.ctv_collaborator.user.phone}`
-                                                : '—'}
-                                        </TableCell>
-
-                                        <TableCell>
-                                            {formatDateTimeVN(booking.viewing_at)}
-                                        </TableCell>
-                                        <TableCell>
-                                            {booking?.customer_note || ""}
-                                        </TableCell>
-                                        <TableCell align="center">
-                                            <BookingStatusTag
-                                                status={booking.status as BookingStatus}
-                                                clickable
-                                                onClick={() => {
-                                                    setSelectedBooking(booking);
-                                                    setOpenStatusDialog(true);
-                                                }}
-                                            />
+                                                : ''}
                                         </TableCell>
 
                                         <TableCell>{formatVnd(Number(booking.room.price))}</TableCell>
@@ -361,33 +469,11 @@ export default function BookingsPage() {
                                             })()}
                                         </TableCell>
 
-                                        <TableCell align="center" width={120}>
-                                            <IconButton
-                                                size="small"
-                                                onClick={() => {
-                                                    setBookingToEdit(booking);
-                                                    setOpenEdit(true);
-                                                }}
-                                            >
-                                                <EditIcon fontSize="small" />
-                                            </IconButton>
-                                            <IconButton
-                                                size="small"
-                                                color="error"
-                                                disabled={deleting}
-                                                onClick={() => {
-                                                    setBookingToDelete(booking);
-                                                    setOpenConfirm(true);
-                                                }}
-                                            >
-                                                <DeleteIcon fontSize="small" />
-                                            </IconButton>
-                                        </TableCell>
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={7} align="center">
+                                    <TableCell colSpan={14} align="center">
                                         Không có dữ liệu
                                     </TableCell>
                                 </TableRow>

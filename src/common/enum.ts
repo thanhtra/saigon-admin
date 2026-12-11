@@ -78,6 +78,7 @@ export enum BookingStatus {
     MovedIn = 'moved_in',           // ✅ Đã vào ở
     Cancelled = 'cancelled',       // Khách huỷ
     NoShow = 'no_show',             // Khách không đến
+    Request = 'request'            // Nhu cầu tìm phòng
 }
 
 export enum FieldCooperation {

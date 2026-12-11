@@ -255,7 +255,6 @@ export default function BookingsPage() {
                                 <TableCell><strong>Mã</strong></TableCell>
                                 <TableCell sx={{ minWidth: "120px" }}><strong>Thời gian xem</strong></TableCell>
                                 <TableCell sx={{ minWidth: "300px" }}><strong>Ghi chú khách</strong></TableCell>
-                                <TableCell sx={{ minWidth: "300px" }}><strong>Ghi chú admin</strong></TableCell>
                                 <TableCell><strong>Khách hàng</strong></TableCell>
                                 <TableCell><strong>CTV khách</strong></TableCell>
                                 <TableCell><strong>CTV nguồn</strong></TableCell>
@@ -264,6 +263,7 @@ export default function BookingsPage() {
                                 <TableCell align="center" sx={{ minWidth: "120px" }}><strong>HH CTV khách</strong></TableCell>
                                 <TableCell align="center" sx={{ minWidth: "120px" }}><strong>HH CTV nguồn</strong></TableCell>
                                 <TableCell align="center" sx={{ minWidth: "120px" }}><strong>Đã chi HH</strong></TableCell>
+                                <TableCell sx={{ minWidth: "300px" }}><strong>Ghi chú admin</strong></TableCell>
                             </TableRow>
                         </TableHead>
 
@@ -346,16 +346,6 @@ export default function BookingsPage() {
                                             {booking?.customer_note || ""}
                                         </TableCell>
 
-                                        <TableCell
-                                            onClick={() => {
-                                                if (!booking?.admin_note) return;
-                                                navigator.clipboard.writeText(booking.admin_note);
-                                                toast.success('Đã sao chép');
-                                            }}
-                                            style={{ cursor: 'pointer', marginRight: 4 }}>
-                                            {booking?.admin_note || ""}
-                                        </TableCell>
-
                                         <TableCell>
                                             <div>
                                                 {booking.customer_name}
@@ -388,9 +378,28 @@ export default function BookingsPage() {
                                         </TableCell>
 
                                         <TableCell>
-                                            {booking.room?.ctv_collaborator?.user
-                                                ? `${booking.room.ctv_collaborator.user.name} - ${booking.room.ctv_collaborator.user.phone}`
-                                                : ''}
+                                            {(() => {
+                                                const user = booking.room?.ctv_collaborator?.user;
+                                                if (!user) return '';
+
+                                                return (
+                                                    <>
+                                                        <div>{user.name}</div>
+                                                        <Tooltip title="Sao chép số điện thoại" placement="top">
+                                                            <span
+                                                                onClick={() => {
+                                                                    if (!user.phone) return;
+                                                                    navigator.clipboard.writeText(user.phone);
+                                                                    toast.success('Đã sao chép');
+                                                                }}
+                                                                style={{ cursor: 'pointer', marginRight: 4 }}
+                                                            >
+                                                                {user.phone}
+                                                            </span>
+                                                        </Tooltip>
+                                                    </>
+                                                );
+                                            })()}
                                         </TableCell>
 
                                         <TableCell>{formatVnd(Number(booking.room.price))}</TableCell>
@@ -467,6 +476,16 @@ export default function BookingsPage() {
                                                     </Typography>
                                                 );
                                             })()}
+                                        </TableCell>
+
+                                        <TableCell
+                                            onClick={() => {
+                                                if (!booking?.admin_note) return;
+                                                navigator.clipboard.writeText(booking.admin_note);
+                                                toast.success('Đã sao chép');
+                                            }}
+                                            style={{ cursor: 'pointer', marginRight: 4 }}>
+                                            {booking?.admin_note || ""}
                                         </TableCell>
 
                                     </TableRow>

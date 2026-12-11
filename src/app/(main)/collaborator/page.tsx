@@ -21,7 +21,8 @@ import {
     TableHead,
     TableRow,
     TextField,
-    Tooltip
+    Tooltip,
+    Typography
 } from '@mui/material';
 
 import {
@@ -295,11 +296,13 @@ export default function CollaboratorsPage() {
                                                 title={item.is_confirmed_ctv ? 'Đã đăng kí' : 'Chưa đăng kí'}
                                                 placement="top"
                                             >
-                                                {item.is_confirmed_ctv ? (
-                                                    <CheckCircleIcon color="success" fontSize="small" />
-                                                ) : (
-                                                    <></>
-                                                )}
+                                                <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+                                                    {item.is_confirmed_ctv ? (
+                                                        <CheckCircleIcon color="success" fontSize="small" />
+                                                    ) : (
+                                                        <Typography variant="caption" color="text.secondary">—</Typography>
+                                                    )}
+                                                </span>
                                             </Tooltip>
                                         </TableCell>
 

@@ -40,6 +40,14 @@ export const BookingStatusTagStyles: Record<
         color: '#C41D7F',      // magenta-7
         background: '#FFF0F6', // magenta-1
     },
+    [BookingStatus.RequestRoom]: {
+        color: '#1D39C4',      // geekblue-7
+        background: '#F0F5FF', // geekblue-1
+    },
+    [BookingStatus.RequestLand]: {
+        color: '#D4380D',      // volcano-7
+        background: '#FFF2E8', // volcano-1
+    },
 };
 
 

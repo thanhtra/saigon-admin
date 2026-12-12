@@ -113,6 +113,8 @@ export const BookingStatusLabels: Record<BookingStatus, string> = {
     [BookingStatus.Cancelled]: 'Đã huỷ',
     [BookingStatus.NoShow]: 'Không đến',
     [BookingStatus.Request]: 'Khách yêu cầu',
+    [BookingStatus.RequestRoom]: 'Yêu cầu tìm phòng',
+    [BookingStatus.RequestLand]: 'Yêu cầu tìm nhà'
 };
 
 export const BookingStatusAdminLabels: Record<BookingStatus, string> = {
@@ -124,6 +126,8 @@ export const BookingStatusAdminLabels: Record<BookingStatus, string> = {
     [BookingStatus.Cancelled]: 'Khách huỷ',
     [BookingStatus.NoShow]: 'Không đến',
     [BookingStatus.Request]: 'Khách yêu cầu',
+    [BookingStatus.RequestRoom]: 'Yêu cầu tìm phòng',
+    [BookingStatus.RequestLand]: 'Yêu cầu tìm nhà'
 };
 
 

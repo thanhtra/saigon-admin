@@ -211,7 +211,7 @@ export default function BookingsPage() {
 
     return (
         <>
-            <TitleMain>Quản lý lịch xem phòng</TitleMain>
+            <TitleMain>Quản lý lịch hẹn và yêu cầu</TitleMain>
 
             <CardItem>
                 <HeaderRowFilter>
@@ -402,7 +402,9 @@ export default function BookingsPage() {
                                             })()}
                                         </TableCell>
 
-                                        <TableCell>{formatVnd(Number(booking.room.price))}</TableCell>
+                                        <TableCell>
+                                            {booking.room ? formatVnd(Number(booking.room.price)) : '—'}
+                                        </TableCell>
                                         <TableCell>
                                             <Typography
                                                 sx={{

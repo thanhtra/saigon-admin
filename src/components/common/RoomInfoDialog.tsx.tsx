@@ -2,7 +2,7 @@
 
 import { RentalAmenityOptions } from '@/common/const';
 import { formatVnd, resolveUploadUrl } from '@/common/service';
-import { Room } from '@/types';
+import { Booking, Room } from '@/types';
 import {
     DoorFront,
     Groups,
@@ -30,16 +30,16 @@ interface RoomInfoDialogProps {
     onClose: () => void;
     room: Room | null;
     customerPhone: string;
+    booking: Booking | null;
 }
 
 export default function RoomInfoDialog({
     open,
     onClose,
     room,
-    customerPhone
+    customerPhone,
+    booking
 }: RoomInfoDialogProps) {
-
-    console.log('dsafdsaf', room);
 
     const [copied, setCopied] = React.useState(false);
 
@@ -48,6 +48,39 @@ export default function RoomInfoDialog({
     const images = room.uploads?.filter(
         (u) => u.file_type === 'image',
     );
+
+
+    const handleCopyMessageCTVNguon = async () => {
+        if (!room?.slug) return;
+
+        const url = `Em hỏi lại chủ nhà xem căn này còn trống không rồi báo cho anh biết nha  
+https://tratimnha.com/nha-o-cho-thue/${room.slug}`;
+
+        try {
+            await navigator.clipboard.writeText(url);
+
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error('Copy failed', err);
+        }
+    };
+
+    const handleCopyMessage = async () => {
+        if (!room?.slug) return;
+
+        const url = `Anh/chị cho em hỏi căn này còn trống không ạ? 
+https://tratimnha.com/nha-o-cho-thue/${room.slug}`;
+
+        try {
+            await navigator.clipboard.writeText(url);
+
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error('Copy failed', err);
+        }
+    };
 
     const handleCopyLink = async () => {
         if (!room?.slug) return;
@@ -70,7 +103,15 @@ export default function RoomInfoDialog({
     };
 
     const handleOpenZaloCTV = () => {
-        const zl = `https://zalo.me/${room?.ctv_collaborator?.user?.zalo || room?.ctv_collaborator?.user?.phone}`
+        if (!booking?.referrer_phone) return;
+        const zl = `https://zalo.me/${booking?.referrer_phone}`
+        window.open(zl, '_blank', 'noopener,noreferrer');
+    };
+
+    const handleOpenZaloCTVNguon = () => {
+        const phone = room?.ctv_collaborator?.user?.phone;
+        if (!phone) return;
+        const zl = `https://zalo.me/${phone}`
         window.open(zl, '_blank', 'noopener,noreferrer');
     };
 
@@ -243,21 +284,35 @@ export default function RoomInfoDialog({
             <DialogActions sx={{ px: 3, pb: 2, flexWrap: 'wrap', gap: 1 }}>
                 {/* Hàng 1 */}
                 <Box sx={{ ml: 'auto', display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    {
+                        room?.ctv_collaborator?.user?.phone && <>
+                            <Button variant="outlined" onClick={handleCopyMessageCTVNguon}>
+                                TN CTV Nguồn
+                            </Button>
+                            <Button variant="outlined" onClick={handleOpenZaloCTVNguon}>
+                                CTV Nguồn
+                            </Button></>
+                    }
+
+                    {booking?.referrer_phone && <Button variant="outlined" onClick={handleOpenZaloCTV}>
+                        CTV Khách
+                    </Button>}
+                </Box>
+
+                {/* Hàng 2 */}
+                <Box sx={{ ml: 'auto', display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
+
                     <Button variant="outlined" onClick={handleCopyLink}>
                         Link
-                    </Button>
-
-                    <Button variant="outlined" onClick={handleOpenZaloCTV}>
-                        CTV
                     </Button>
 
                     <Button variant="outlined" onClick={handleOpenZaloCustomerPhone}>
                         Khách
                     </Button>
-                </Box>
 
-                {/* Hàng 2 */}
-                <Box sx={{ ml: 'auto', display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
+                    <Button variant="outlined" onClick={handleCopyMessage}>
+                        TN chủ
+                    </Button>
                     <Button variant="outlined" onClick={handleOpenZalo}>
                         Chủ nhà
                     </Button>

@@ -107,6 +107,7 @@ export default function BookingsPage() {
     const [openRoomDialog, setOpenRoomDialog] = useState(false);
     const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
     const [customerPhone, setCustomerPhone] = useState<string>('');
+    const [selectBooking, setSelectBooking] = useState<Booking | null>(null);
 
     const [openEdit, setOpenEdit] = useState(false);
     const [bookingToEdit, setBookingToEdit] = useState<Booking | null>(null);
@@ -250,16 +251,16 @@ export default function BookingsPage() {
                     <Table size="small">
                         <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
                             <TableRow>
-                                <TableCell align="center" sx={{ minWidth: "120px" }}><strong>Hành động</strong></TableCell>
-                                <TableCell align="center"><strong>Trạng thái</strong></TableCell>
                                 <TableCell><strong>Mã</strong></TableCell>
+                                <TableCell align="center" sx={{ minWidth: "100px" }}><strong>Hành động</strong></TableCell>
+                                <TableCell align="center"><strong>Trạng thái</strong></TableCell>
                                 <TableCell sx={{ minWidth: "120px" }}><strong>Thời gian xem</strong></TableCell>
+                                <TableCell><strong>Phòng</strong></TableCell>
                                 <TableCell sx={{ minWidth: "300px" }}><strong>Ghi chú khách</strong></TableCell>
                                 <TableCell><strong>Khách hàng</strong></TableCell>
                                 <TableCell><strong>CTV khách</strong></TableCell>
                                 <TableCell><strong>CTV nguồn</strong></TableCell>
                                 <TableCell sx={{ minWidth: "120px" }}><strong>Giá phòng</strong></TableCell>
-                                <TableCell sx={{ minWidth: "200px" }}><strong>Phòng</strong></TableCell>
                                 <TableCell align="center" sx={{ minWidth: "120px" }}><strong>HH CTV khách</strong></TableCell>
                                 <TableCell align="center" sx={{ minWidth: "120px" }}><strong>HH CTV nguồn</strong></TableCell>
                                 <TableCell align="center" sx={{ minWidth: "120px" }}><strong>Đã chi HH</strong></TableCell>
@@ -277,6 +278,20 @@ export default function BookingsPage() {
                             ) : bookings.length ? (
                                 bookings.map((booking) => (
                                     <TableRow key={booking.id} hover>
+                                        <TableCell>
+                                            <Tooltip title="Sao chép mã đặt lịch" placement="top">
+                                                <span
+                                                    onClick={() => {
+                                                        if (!booking?.booking_code) return;
+                                                        navigator.clipboard.writeText(booking.booking_code);
+                                                        toast.success('Đã sao chép');
+                                                    }}
+                                                    style={{ cursor: 'pointer', marginRight: 4 }}
+                                                >
+                                                    {booking?.booking_code || ''}
+                                                </span>
+                                            </Tooltip>
+                                        </TableCell>
                                         <TableCell align="center" width={120}>
                                             <IconButton
                                                 size="small"
@@ -310,21 +325,6 @@ export default function BookingsPage() {
                                             />
                                         </TableCell>
 
-                                        <TableCell>
-                                            <Tooltip title="Sao chép mã đặt lịch" placement="top">
-                                                <span
-                                                    onClick={() => {
-                                                        if (!booking?.booking_code) return;
-                                                        navigator.clipboard.writeText(booking.booking_code);
-                                                        toast.success('Đã sao chép');
-                                                    }}
-                                                    style={{ cursor: 'pointer', marginRight: 4 }}
-                                                >
-                                                    {booking?.booking_code || ''}
-                                                </span>
-                                            </Tooltip>
-                                        </TableCell>
-
                                         <TableCell
                                             onClick={() => {
                                                 if (!booking?.viewing_at) return;
@@ -334,6 +334,39 @@ export default function BookingsPage() {
                                             style={{ cursor: 'pointer', marginRight: 4 }}
                                         >
                                             {formatDateTimeVN(booking.viewing_at)}
+                                        </TableCell>
+
+                                        <TableCell>
+                                            <Tooltip title="Sao chép mã phòng" placement="top">
+                                                <span
+                                                    onClick={() => {
+                                                        if (!booking.room?.room_code) return;
+                                                        navigator.clipboard.writeText(booking.room.room_code);
+                                                        toast.success('Đã sao chép');
+                                                    }}
+                                                    style={{ cursor: 'pointer', marginRight: 4 }}
+                                                >
+                                                    {booking.room?.room_code || ''}
+                                                </span>
+                                            </Tooltip>
+
+                                            {booking?.room && <Typography
+                                                sx={{
+                                                    marginTop: "5px",
+                                                    fontWeight: 500,
+                                                    cursor: 'pointer',
+                                                    color: 'primary.main',
+                                                    '&:hover': { textDecoration: 'underline' },
+                                                }}
+                                                onClick={() => {
+                                                    setSelectedRoom(booking.room);
+                                                    setCustomerPhone(booking.customer_phone || '');
+                                                    setSelectBooking(booking);
+                                                    setOpenRoomDialog(true);
+                                                }}
+                                            >
+                                                Xem
+                                            </Typography>}
                                         </TableCell>
 
                                         <TableCell
@@ -405,27 +438,7 @@ export default function BookingsPage() {
                                         <TableCell>
                                             {booking.room ? formatVnd(Number(booking.room.price)) : '—'}
                                         </TableCell>
-                                        <TableCell>
-                                            <Typography
-                                                sx={{
-                                                    fontWeight: 500,
-                                                    cursor: 'pointer',
-                                                    color: 'primary.main',
-                                                    '&:hover': { textDecoration: 'underline' },
-                                                }}
-                                                onClick={() => {
-                                                    setSelectedRoom(booking.room);
-                                                    setCustomerPhone(booking.customer_phone || '');
-                                                    setOpenRoomDialog(true);
-                                                }}
-                                            >
-                                                {booking.room?.title}
-                                            </Typography>
 
-                                            <Typography variant="caption" color="text.secondary">
-                                                {booking.room?.room_code}
-                                            </Typography>
-                                        </TableCell>
                                         <TableCell align="center">
                                             {(() => {
                                                 const commission = getCustomerCommission(booking);
@@ -538,9 +551,11 @@ export default function BookingsPage() {
                     onClose={() => {
                         setOpenRoomDialog(false);
                         setSelectedRoom(null);
+                        setSelectBooking(null);
                     }}
                     room={selectedRoom}
                     customerPhone={customerPhone}
+                    booking={selectBooking}
                 />
 
                 <BookingEditDialog

@@ -288,6 +288,8 @@ export default function RoomPage() {
                                 <TableCell align="left"><strong>TT phòng</strong></TableCell>
                                 <TableCell align="center"><strong>Hành động</strong></TableCell>
                                 <TableCell sx={{ minWidth: "240px" }}><strong>Địa chỉ nhà</strong></TableCell>
+                                <TableCell><strong>Tiêu đề</strong></TableCell>
+                                <TableCell><strong>Giá</strong></TableCell>
                                 <TableCell><strong>Người đăng</strong></TableCell>
                                 <TableCell><strong>Chủ nhà</strong></TableCell>
                                 <TableCell><strong>Nguồn CTV</strong></TableCell>
@@ -295,8 +297,6 @@ export default function RoomPage() {
                                 <TableCell sx={{ minWidth: "240px" }}><strong>Hoa hồng</strong></TableCell>
                                 <TableCell><strong>Mã phòng</strong></TableCell>
                                 <TableCell sx={{ minWidth: "200px" }}><strong>Loại phòng</strong></TableCell>
-                                <TableCell><strong>Tiêu đề</strong></TableCell>
-                                <TableCell><strong>Giá</strong></TableCell>
                                 <TableCell align="center"><strong>Kích hoạt</strong></TableCell>
                             </TableRow>
                         </TableHead>
@@ -357,6 +357,10 @@ export default function RoomPage() {
                                         <TableCell>
                                             <TruncateWithTooltip text={r.rental?.address_detail} limit={50} />
                                         </TableCell>
+                                        <TableCell sx={{ minWidth: "200px" }}>{truncate(r.title, 40)}</TableCell>
+                                        <TableCell>
+                                            {formatVnd(Number(r.price))}
+                                        </TableCell>
                                         <TableCell>{r.rental?.createdBy?.phone} - {r.rental?.createdBy?.name}</TableCell>
                                         <TableCell>{r.rental?.collaborator?.user?.phone} - {r.rental?.collaborator?.user?.name}</TableCell>
                                         <TableCell>{r.ctv_collaborator?.user?.phone} - {r.ctv_collaborator?.user?.name}</TableCell>
@@ -369,10 +373,6 @@ export default function RoomPage() {
                                         <TableCell>{r.room_code}</TableCell>
                                         <TableCell>
                                             {RentalTypeLabels[r.rental?.rental_type as RentalType]}
-                                        </TableCell>
-                                        <TableCell sx={{ minWidth: "200px" }}>{truncate(r.title, 40)}</TableCell>
-                                        <TableCell>
-                                            {formatVnd(Number(r.price))}
                                         </TableCell>
                                         <TableCell align="center">
                                             <Tooltip

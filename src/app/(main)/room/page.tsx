@@ -287,6 +287,7 @@ export default function RoomPage() {
                             <TableRow>
                                 <TableCell align="left"><strong>TT phòng</strong></TableCell>
                                 <TableCell align="center"><strong>Hành động</strong></TableCell>
+                                <TableCell><strong>Mã phòng</strong></TableCell>
                                 <TableCell sx={{ minWidth: "240px" }}><strong>Địa chỉ nhà</strong></TableCell>
                                 <TableCell><strong>Tiêu đề</strong></TableCell>
                                 <TableCell><strong>Giá</strong></TableCell>
@@ -295,7 +296,6 @@ export default function RoomPage() {
                                 <TableCell><strong>Nguồn CTV</strong></TableCell>
                                 <TableCell><strong>TT nhà</strong></TableCell>
                                 <TableCell sx={{ minWidth: "240px" }}><strong>Hoa hồng</strong></TableCell>
-                                <TableCell><strong>Mã phòng</strong></TableCell>
                                 <TableCell sx={{ minWidth: "200px" }}><strong>Loại phòng</strong></TableCell>
                                 <TableCell align="center"><strong>Kích hoạt</strong></TableCell>
                             </TableRow>
@@ -354,6 +354,15 @@ export default function RoomPage() {
                                                 <DeleteIcon fontSize="small" />
                                             </IconButton>
                                         </TableCell>
+                                        <TableCell
+                                            onClick={() => {
+                                                if (!r.room_code) return;
+                                                navigator.clipboard.writeText(r.room_code);
+                                                toast.success('Đã sao chép');
+                                            }}
+                                            style={{ cursor: 'pointer', marginRight: 4 }}>
+                                            {r.room_code}
+                                        </TableCell>
                                         <TableCell>
                                             <TruncateWithTooltip text={r.rental?.address_detail} limit={50} />
                                         </TableCell>
@@ -370,7 +379,6 @@ export default function RoomPage() {
                                             />
                                         </TableCell>
                                         <TableCell>{r.rental?.commission}</TableCell>
-                                        <TableCell>{r.room_code}</TableCell>
                                         <TableCell>
                                             {RentalTypeLabels[r.rental?.rental_type as RentalType]}
                                         </TableCell>

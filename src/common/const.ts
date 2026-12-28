@@ -83,10 +83,16 @@ export const RoomStatusLabels: Record<RoomStatus, string> = {
 };
 
 export const RentalAmenityOptions: Record<RentalAmenity, string> = {
+    [RentalAmenity.Studio]: 'Không gác',
+    [RentalAmenity.Mezzanine]: 'Có gác',
+    [RentalAmenity.OneBedroom]: '1 phòng ngủ',
+    [RentalAmenity.TwoBedrooms]: '2 phòng ngủ',
+    [RentalAmenity.MoreThanTwoBedrooms]: '> 2 phòng ngủ',
     [RentalAmenity.FullFurnished]: 'Nội thất đầy đủ',
+    [RentalAmenity.Bed]: 'Giường ngủ',
     [RentalAmenity.Toilet]: 'WC riêng',
-    [RentalAmenity.Mezzanine]: 'Gác lửng',
     [RentalAmenity.KitchenShelf]: 'Kệ bếp',
+    [RentalAmenity.SeparateKitchen]: 'Tách bếp',
     [RentalAmenity.AirConditioner]: 'Máy lạnh',
     [RentalAmenity.WashingMachine]: 'Máy giặt',
     [RentalAmenity.Refrigerator]: 'Tủ lạnh',
@@ -100,7 +106,6 @@ export const RentalAmenityOptions: Record<RentalAmenity, string> = {
     [RentalAmenity.Window]: 'Cửa sổ',
     [RentalAmenity.Balcony]: 'Ban công',
 };
-
 
 // ---------------------    BOOKING    --------------------- //
 

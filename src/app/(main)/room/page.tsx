@@ -288,6 +288,7 @@ export default function RoomPage() {
                                 <TableCell align="left"><strong>TT phòng</strong></TableCell>
                                 <TableCell align="center"><strong>Hành động</strong></TableCell>
                                 <TableCell><strong>Mã phòng</strong></TableCell>
+                                <TableCell><strong>Số nhà</strong></TableCell>
                                 <TableCell sx={{ minWidth: "240px" }}><strong>Địa chỉ nhà</strong></TableCell>
                                 <TableCell><strong>Tiêu đề</strong></TableCell>
                                 <TableCell><strong>Giá</strong></TableCell>
@@ -362,6 +363,20 @@ export default function RoomPage() {
                                             }}
                                             style={{ cursor: 'pointer', marginRight: 4 }}>
                                             {r.room_code}
+                                        </TableCell>
+                                        <TableCell>
+                                            <span
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    if (!r.rental?.house_number) return;
+                                                    navigator.clipboard.writeText(r.rental?.house_number);
+                                                    toast.success('Đã sao chép số nhà');
+                                                }}
+                                                style={{ cursor: 'pointer' }}
+                                                title="Bấm để sao chép"
+                                            >
+                                                {r.rental?.house_number}
+                                            </span>
                                         </TableCell>
                                         <TableCell>
                                             <TruncateWithTooltip text={r.rental?.address_detail} limit={50} />

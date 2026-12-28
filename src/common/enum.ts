@@ -119,10 +119,16 @@ export enum ProductStatusOptions {
 }
 
 export enum RentalAmenity {
+    Studio = 'studio',                          // Studio
+    Mezzanine = 'mezzanine',
+    OneBedroom = 'one_bedroom',                 // 1 phòng ngủ
+    TwoBedrooms = 'two_bedrooms',               // 2 phòng ngủ
+    MoreThanTwoBedrooms = 'more_than_two_bedrooms',     // > 2 phòng ngủ
     FullFurnished = 'full_furnished',
+    Bed = 'bed',
     Toilet = 'toilet',
     KitchenShelf = 'kitchen_shelf',
-    Mezzanine = 'mezzanine',
+    SeparateKitchen = 'separate_kitchen',       // Tách bếp
     AirConditioner = 'air_conditioner',
     WashingMachine = 'washing_machine',
     Refrigerator = 'refrigerator',

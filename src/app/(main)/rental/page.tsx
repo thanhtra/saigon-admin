@@ -178,6 +178,7 @@ export default function RentalPage() {
                                 <TableCell align="center"><strong>Hành động</strong></TableCell>
                                 <TableCell><strong>Người đăng</strong></TableCell>
                                 <TableCell><strong>Chủ nhà</strong></TableCell>
+                                <TableCell><strong>Số nhà</strong></TableCell>
                                 <TableCell sx={{ minWidth: "240px" }}><strong>Địa chỉ thực tế</strong></TableCell>
                                 <TableCell><strong>Loại hình</strong></TableCell>
                                 <TableCell><strong>Giá</strong></TableCell>
@@ -227,8 +228,52 @@ export default function RentalPage() {
                                                 <DeleteIcon fontSize="small" />
                                             </IconButton>
                                         </TableCell>
-                                        <TableCell>{r.createdBy?.phone} - {r.createdBy?.name}</TableCell>
-                                        <TableCell>{r.collaborator?.user?.phone} - {r.collaborator?.user?.name}</TableCell>
+                                        <TableCell>
+                                            <span
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    const phone = r.createdBy?.phone;
+                                                    if (!phone) return;
+                                                    navigator.clipboard.writeText(phone);
+                                                    toast.success('Đã sao chép số điện thoại');
+                                                }}
+                                                style={{ cursor: 'pointer', marginRight: 4 }}
+                                                title="Bấm để sao chép"
+                                            >
+                                                {r.createdBy?.phone}
+                                            </span>
+                                            - {r.createdBy?.name}
+                                        </TableCell>
+                                        <TableCell>
+                                            <span
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    const phone = r.collaborator?.user?.phone;
+                                                    if (!phone) return;
+                                                    navigator.clipboard.writeText(phone);
+                                                    toast.success('Đã sao chép số điện thoại');
+                                                }}
+                                                style={{ cursor: 'pointer', marginRight: 4 }}
+                                                title="Bấm để sao chép"
+                                            >
+                                                {r.collaborator?.user?.phone}
+                                            </span>
+                                            - {r.collaborator?.user?.name}
+                                        </TableCell>
+                                        <TableCell>
+                                            <span
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    if (!r.house_number) return;
+                                                    navigator.clipboard.writeText(r.house_number);
+                                                    toast.success('Đã sao chép số nhà');
+                                                }}
+                                                style={{ cursor: 'pointer' }}
+                                                title="Bấm để sao chép"
+                                            >
+                                                {r.house_number}
+                                            </span>
+                                        </TableCell>
                                         <TableCell>
                                             <TruncateWithTooltip text={r.address_detail} limit={50} />
                                         </TableCell>
@@ -264,7 +309,7 @@ export default function RentalPage() {
                                                 )}
                                             </Tooltip>
                                         </TableCell>
-                                        
+
                                     </TableRow>
                                 ))
                             ) : (

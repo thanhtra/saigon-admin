@@ -370,9 +370,53 @@ export default function RoomPage() {
                                         <TableCell>
                                             {formatVnd(Number(r.price))}
                                         </TableCell>
-                                        <TableCell>{r.rental?.createdBy?.phone} - {r.rental?.createdBy?.name}</TableCell>
-                                        <TableCell>{r.rental?.collaborator?.user?.phone} - {r.rental?.collaborator?.user?.name}</TableCell>
-                                        <TableCell>{r.ctv_collaborator?.user?.phone} - {r.ctv_collaborator?.user?.name}</TableCell>
+                                        <TableCell>
+                                            <span
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    const phone = r.rental?.createdBy?.phone;
+                                                    if (!phone) return;
+                                                    navigator.clipboard.writeText(phone);
+                                                    toast.success('Đã sao chép số điện thoại');
+                                                }}
+                                                style={{ cursor: 'pointer', marginRight: 4 }}
+                                                title="Bấm để sao chép"
+                                            >
+                                                {r.rental?.createdBy?.phone}
+                                            </span>
+                                            - {r.rental?.createdBy?.name}
+                                        </TableCell>
+                                        <TableCell>
+                                            <span
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    const phone = r.rental?.collaborator?.user?.phone;
+                                                    if (!phone) return;
+                                                    navigator.clipboard.writeText(phone);
+                                                    toast.success('Đã sao chép số điện thoại');
+                                                }}
+                                                style={{ cursor: 'pointer', marginRight: 4 }}
+                                                title="Bấm để sao chép"
+                                            >
+                                                {r.rental?.collaborator?.user?.phone}
+                                            </span>
+                                            - {r.rental?.collaborator?.user?.name}
+                                        </TableCell>
+                                        <TableCell>
+                                            <span
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    const phone = r.ctv_collaborator?.user?.phone;
+                                                    if (!phone) return;
+                                                    navigator.clipboard.writeText(phone);
+                                                    toast.success('Đã sao chép số điện thoại');
+                                                }}
+                                                style={{ cursor: 'pointer', marginRight: 4 }}
+                                                title="Bấm để sao chép"
+                                            >
+                                                {r.ctv_collaborator?.user?.phone}
+                                            </span>
+                                            - {r.ctv_collaborator?.user?.name}</TableCell>
                                         <TableCell align="center">
                                             <RentalStatusTag
                                                 status={r.rental?.status as RentalStatus}

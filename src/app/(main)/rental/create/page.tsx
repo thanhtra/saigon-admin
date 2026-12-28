@@ -379,7 +379,7 @@ export default function CreateRental() {
                         control={control}
                         label="Note"
                         multiline
-                        rows={1}
+                        rows={4}
                         sx={{
                             gridColumn: 'span 4',
                         }}
